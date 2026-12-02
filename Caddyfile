@@ -1,0 +1,87 @@
+# Caddy configuration for the KMC Employee System.
+#
+# Caddy obtains and renews the TLS certificate on its own. There is nothing to
+# run like certbot, and no cron job to forget.
+
+{
+	# Let's Encrypt uses this address for expiry warnings. Set ACME_EMAIL in
+	# .env to a mailbox someone actually reads.
+	email {$EMAIL}
+
+	# Uncomment while testing so a staging certificate is issued. Staging
+	# certificates are not trusted by browsers, so you can prove the whole
+	# setup works without burning your real rate limit.
+	# acme_ca https://acme-staging-v02.api.letsencrypt.org/directory
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Everything is forwarded to the app, including the headers Caddy adds.
+	# X-Forwarded-Proto is what auth.php looks at to decide whether to set
+	# the Secure flag on the session cookie, so this line matters.
+	reverse_proxy app:80 {
+		header_up X-Real-IP {remote_host}
+		header_up X-Forwarded-For {remote_host}
+		header_up X-Forwarded-Proto {scheme}
+	}
+
+	header {
+		# After a first successful visit, the browser refuses to try plain
+		# HTTP for this host at all, even if a link or a typo omits https://.
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+
+		# Nothing on this site should ever be loaded inside someone else's
+		# <iframe>, which is how clickjacking works.
+		X-Frame-Options "DENY"
+
+		X-Content-Type-Options "nosniff"
+
+		# Do not let the URL of one page leak to a third party through the
+		# Referer header.
+		Referrer-Policy "strict-origin-when-cross-origin"
+
+		# The app sets its own Content-Security-Policy, and Caddy's is
+		# skipped rather than replaced. Two conflicting CSP headers would
+		# make the browser apply the strictest of them and break the pages.
+		-Server
+	}
+
+	log {
+		# Staff logins and page views are useful for spotting abuse, but the
+		# log must not keep the full query string, because password-reset
+		# links travel as a query parameter and would be written to disk.
+		output file /data/access.log {
+			roll_size 10MiB
+			roll_keep 5
+		}
+		format filter {
+			wrap console
+			fields {
+				uri query {
+					replace authorization REDACTED
+				}
+			}
+		}
+	}
+}
+
+# ---------------------------------------------------------------------------
+# HTTPS without a domain
+# ---------------------------------------------------------------------------
+# A certificate can only be issued for a name the world can resolve, so a bare
+# IP address cannot get one from a public CA. If the server is only reachable
+# inside the school network, the simplest correct answer is to leave TLS off
+# and rely on the network being trusted - but at minimum run this stack bound
+# to the LAN only, not to 0.0.0.0.
+#
+# For a self-signed certificate that staff install once on each machine,
+# replace the site block above with:
+#
+#     https://{$DOMAIN} {
+#         tls internal
+#         ... same directives ...
+#     }
+#
+# The browser will warn on every visit until the certificate is trusted, so
+# only choose this if there is no domain available.

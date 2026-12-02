@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+
+.git
+.gitignore
+.vscode
+.idea
+
+*.sql
+
+Caddyfile
+docker-compose.https.yml
+backup.sh
+db-least-privilege.sql
+
+*.log

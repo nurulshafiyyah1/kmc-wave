@@ -1,0 +1,16 @@
+# Yearly eSign & Initial renewal reminder.
+#
+# Runs every minute; esign_reminder.php decides for itself whether the current
+# time is 31 Dec 23:30 (Asia/Kuala_Lumpur) and exits quietly otherwise. That
+# keeps the job itself free of any date logic.
+#
+# cron starts with a near-empty environment, so the variables below are read
+# from the file that docker-entrypoint.sh writes at container start. The token
+# is expanded by /bin/sh at run time, never stored here.
+#
+# Installed as /etc/cron.d/esign-reminder -> format: m h dom mon dow user cmd
+
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+* * * * * root . /etc/default/esign-reminder.env && cd /var/www/html && /usr/local/bin/php esign_reminder.php "$ESIGN_REMINDER_TOKEN" >> /var/log/esign_reminder.log 2>&1

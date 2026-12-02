@@ -1,0 +1,9 @@
+/var/log/esign_reminder.log {
+    weekly
+    rotate 4
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+}

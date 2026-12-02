@@ -1,0 +1,18 @@
+# Nightly housekeeping: prune the login-attempt and audit tables.
+#
+# These grow on every sign-in attempt and every record change. Without a
+# retention policy they eventually become the biggest tables in the database,
+# and the admin audit page slows down.
+#
+# Same env-file sourcing as the reminder, because DB_HOST / DB_NAME / DB_USER /
+# DB_PASS come from the environment rather than from a config file.
+#
+# Installed as /etc/cron.d/maintenance -> format: m h dom mon dow user cmd
+#
+# 04:23 rather than 04:00, so it does not collide with every other job on the
+# server that is scheduled on the hour.
+
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+23 4 * * * root . /etc/default/esign-reminder.env && cd /var/www/html && /usr/local/bin/php maintenance.php >> /var/log/maintenance.log 2>&1

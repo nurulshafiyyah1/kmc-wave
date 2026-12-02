@@ -1,0 +1,611 @@
+/* ============================================================
+   KMC Employee Management System — Corporate Style
+   Muted mid-tone palette: no bright neons, no near-black.
+   Brand    #2E4468  (header band, table headers, accents)
+   Primary  #33629B  (primary buttons, links, focus rings)
+   Surface  #F4F6F9  (page background)
+   Card     #FFFFFF  (cards, panels)
+   Border   #D3DAE5  (card/table borders)
+   Text     #22303F  (body text)
+   Muted    #5C6B7A  (secondary text, labels)
+   ============================================================ */
+
+:root {
+    /* Brand */
+    --brand: #2E4468;
+    --brand-deep: #233350;
+    --brand-accent: #3D649C;
+    --brand-on: #DCE4EF;
+
+    /* Interactive */
+    --primary: #33629B;
+    --primary-hover: #284C7C;
+    --accent: #8A6D3B;
+    --focus-ring: rgba(51, 98, 155, 0.16);
+
+    /* Surfaces */
+    --surface: #F4F6F9;
+    --card: #FFFFFF;
+    --card-alt: #EFF2F7;
+    --border: #D3DAE5;
+    --border-soft: #E5EAF1;
+
+    /* Text */
+    --text: #22303F;
+    --muted: #5C6B7A;
+
+    /* Semantic */
+    --ok: #2F6B4F;
+    --ok-hover: #255840;
+    --ok-bg: #EEF6F1;
+    --ok-border: #C3E0D0;
+    --danger: #8E3B3B;
+    --danger-hover: #743030;
+    --danger-bg: #FAF1F1;
+    --danger-border: #EBCFCF;
+
+    /* Notice callouts */
+    --info-bg: #EFF3F8;
+    --info-border: #CBD8E8;
+    --warn: #7D6231;
+    --warn-bg: #F7F2E9;
+    --warn-border: #E2D7C1;
+
+    /* Badge fill */
+    --chip-bg: #E6EBF3;
+    --chip-border: #C4CFDD;
+
+    /* Elevation */
+    --shadow-sm: 0 1px 3px rgba(30, 45, 72, 0.08);
+    --shadow-md: 0 1px 4px rgba(30, 45, 72, 0.07);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body::after {
+    content: "\00A9 2026 Kedah Medical Centre (KMC) | All rights reserved.";
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    flex: 0 0 auto;
+    width: 100%;
+    margin-top: auto;
+    padding: 20px;
+    background-color: var(--brand, #2E4468);
+    color: var(--brand-on, #DCE4EF);
+    font-size: 0.82rem;
+    text-align: center;
+    letter-spacing: 0.03em;
+}
+
+@media (max-height: 480px) {
+    body::after {
+        padding: 10px;
+        margin-top: 16px;
+        font-size: 0.75rem;
+    }
+}
+
+body {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--surface);
+    color: var(--text);
+}
+
+.page {
+    margin: 36px 0;
+    padding: 0 24px 48px;
+    width: 100%;
+    max-width: none;
+    flex: 1 0 auto;
+}
+
+/* ── Site header ── */
+.main-header {
+    flex-shrink: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: 72px;
+    padding: 0 28px;
+    background-color: var(--brand);
+    color: #fff;
+    border-bottom: 3px solid var(--brand-accent);
+    box-shadow: 0 2px 8px rgba(30, 45, 72, 0.22);
+    overflow: visible;
+    position: relative;
+}
+
+.header-logo {
+    display: flex;
+    align-items: center;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    box-shadow: none;
+    position: absolute;
+    left: 28px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.header-logo a {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+}
+
+.header-logo a:hover img {
+    opacity: 0.85;
+}
+
+.header-logo img {
+    display: block;
+    height: 90px;
+    width: auto;
+}
+
+/* Profile photo + user details shown in the site header (header.php is
+   included on every gated page, so these styles must live
+   in the global stylesheet, not ems.css).
+
+   Layout: a single ROW. The avatar sits on the left, and the user
+   details (Logout / name / role) form a column on its right. */
+.header-user {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    line-height: 1.2;
+    margin-left: auto;
+}
+
+/* The avatar link must not add its own box or baseline quirks: make it a
+   flex item that shrinks to the image and never wraps. */
+.header-avatar-link {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    text-decoration: none;
+}
+
+/* Perfect circle: equal width/height, 50% radius, cover so the photo is
+   never stretched. flex-shrink:0 stops a long name from squashing it. */
+.header-avatar {
+    display: block;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center;
+    border: 2px solid var(--brand-on, #fff);
+    flex-shrink: 0;
+    line-height: 0;
+}
+
+/* Logout / name / role stack vertically, to the right of the avatar. */
+.header-user-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    min-width: 0;
+}
+
+.header-user .logout-link {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+/* Standalone logout link (non-gated pages) pushed to the right */
+.main-header > a.logout-link {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.header-user .logout-link:hover {
+    text-decoration: underline;
+}
+
+.header-user-name {
+    font-size: 0.95rem;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 30ch;
+}
+
+.header-user-role {
+    font-size: 0.8rem;
+    color: #ffffff;
+    text-transform: capitalize;
+    opacity: 0.9;
+}
+
+/* ── Topbar ── */
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.topbar-right > * + * {
+    margin-left: 16px;
+}
+
+.topbar-user {
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
+.topbar-user strong {
+    color: var(--text);
+}
+
+.topbar-logout {
+    color: var(--danger);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.88rem;
+}
+
+.topbar-logout:hover {
+    text-decoration: underline;
+}
+
+h1 {
+    margin: 0;
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--brand);
+    letter-spacing: -0.01em;
+}
+
+/* ── Back link ── */
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.92rem;
+    gap: 6px;
+    transition: color 0.15s ease;
+}
+
+.back-link:hover {
+    color: var(--brand);
+    text-decoration: underline;
+}
+
+/* ── Clock card ── */
+.clock-card {
+    background: var(--card);
+    border-radius: 6px;
+    padding: 28px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border);
+    margin-bottom: 24px;
+}
+
+.user-row {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.employee-name {
+    font-size: 1.4rem;
+    font-weight: 700;
+    text-align: center;
+    color: var(--brand);
+}
+
+.status-badge {
+    display: inline-block;
+    background: var(--chip-bg);
+    color: var(--brand);
+    padding: 5px 14px;
+    border-radius: 3px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border: 1px solid var(--chip-border);
+}
+
+/* ── Time & location boxes ── */
+.time-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 16px;
+}
+
+.time-label {
+    color: var(--muted);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+.time-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--brand);
+}
+
+.location-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 16px;
+    margin-bottom: 16px;
+}
+
+.location-label {
+    display: block;
+    color: var(--muted);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+.location-value {
+    font-size: 0.97rem;
+    font-weight: 700;
+    color: var(--text);
+}
+
+/* ── Action buttons ── */
+.actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.action-btn {
+    border: none;
+    border-radius: 4px;
+    padding: 11px 22px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: #fff;
+    background: var(--primary);
+    letter-spacing: 0.02em;
+    transition: background 0.15s ease, box-shadow 0.15s ease;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+.action-btn:hover {
+    background: var(--brand);
+}
+
+.clock-in {
+    background: var(--ok);
+}
+
+.clock-in:hover {
+    background: var(--ok-hover);
+}
+
+.clock-out {
+    background: var(--danger);
+}
+
+.clock-out:hover {
+    background: var(--danger-hover);
+}
+
+/* ── Messages ── */
+.message {
+    margin-top: 14px;
+    padding: 11px 14px;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    display: none;
+    border-left: 4px solid transparent;
+}
+
+.message.error {
+    display: block;
+    background: var(--danger-bg);
+    color: var(--danger-hover);
+    border-color: var(--danger);
+}
+
+.message.success {
+    display: block;
+    background: var(--ok-bg);
+    color: var(--ok-hover);
+    border-color: var(--ok);
+}
+
+/* ── Panel / card ── */
+.panel {
+    background: var(--card);
+    border-radius: 6px;
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border);
+    overflow: hidden;
+}
+
+.panel-header {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* ── Tables ── */
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    text-align: left;
+    padding: 13px 20px;
+    border-bottom: 1px solid var(--border-soft);
+}
+
+th {
+    background: var(--brand);
+    color: var(--brand-on);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+}
+
+td {
+    color: var(--text);
+    font-size: 0.93rem;
+}
+
+tr:hover td {
+    background: var(--surface);
+}
+
+/* ── Status badges (table) ── */
+.status {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 3px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.status.in {
+    background: var(--ok-bg);
+    color: var(--ok-hover);
+    border: 1px solid var(--ok-border);
+}
+
+.status.out {
+    background: var(--danger-bg);
+    color: var(--danger-hover);
+    border: 1px solid var(--danger-border);
+}
+
+/* ── Responsive ── */
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+@media (max-width: 768px) {
+    .page {
+        padding: 0 14px 24px;
+        margin: 20px auto;
+    }
+
+    h1 {
+        font-size: 1.4rem;
+    }
+
+    .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .clock-card {
+        padding: 18px;
+    }
+
+    .time-value {
+        font-size: 1.5rem;
+    }
+
+    .actions {
+        flex-direction: column;
+    }
+
+    .action-btn {
+        width: 100%;
+    }
+
+    table {
+        min-width: 500px;
+    }
+
+    th, td {
+        padding: 10px 14px;
+    }
+}
+
+/* ── Back to top button ── */
+.back-to-top {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease, transform 0.2s ease;
+    z-index: 100;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+}
+
+.back-to-top.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.back-to-top:hover {
+    background: var(--brand);
+    transform: scale(1.05);
+}
+
+.back-to-top svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+}
